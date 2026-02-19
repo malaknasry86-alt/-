@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ختم القرآن 🌙</title>
+
+<style>
+body{
+    margin:0;
+    font-family: system-ui, sans-serif;
+    background:#f5efe6;
+    color:#5c4b3b;
+}
+header{
+    text-align:center;
+    padding:20px;
+    background:#e8dfd3;
+    font-size:20px;
+    font-weight:bold;
+}
+.container{
+    padding:15px;
+}
+.card{
+    background:white;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:18px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#d8c3a5;
+    color:#5c4b3b;
+    font-size:16px;
+    margin-top:10px;
+}
+select{
+    width:100%;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    margin-top:10px;
+}
+.ayah{
+    margin-bottom:10px;
+    line-height:1.8;
+}
+.progress{
+    margin:10px 0;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+🌙 ختم القرآن 3 مرات في رمضان  
+<br>3 أجزاء يوميًا
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>تقدمك</h3>
+<p class="progress" id="progressText">0%</p>
+<button onclick="markDone()">تم إنهاء ورد اليوم</button>
+</div>
+
+<div class="card">
+<h3>اختر سورة للقراءة</h3>
+<select id="surahSelect"></select>
+<button onclick="loadSurah()">عرض السورة</button>
+</div>
+
+<div class="card" id="quranDisplay">
+<h3>القراءة</h3>
+<div id="ayahContainer"></div>
+</div>
+
+</div>
+
+<script>
+let completedDays = localStorage.getItem("completedDays") || 0;
+document.getElementById("progressText").innerText =
+Math.round((completedDays/30)*100) + "%";
+
+function markDone(){
+    if(completedDays < 30){
+        completedDays++;
+        localStorage.setItem("completedDays", completedDays);
+        document.getElementById("progressText").innerText =
+        Math.round((completedDays/30)*100) + "%";
+    }
+}
+
+async function loadSurahList(){
+    let res = await fetch("https://api.alquran.cloud/v1/surah");
+    let data = await res.json();
+    let select = document.getElementById("surahSelect");
+    data.data.forEach(s=>{
+        let option = document.createElement("option");
+        option.value = s.number;
+        option.textContent = s.number + " - " + s.name;
+        select.appendChild(option);
+    });
+}
+
+async function loadSurah(){
+    let number = document.getElementById("surahSelect").value;
+    let res = await fetch(`https://api.alquran.cloud/v1/surah/${number}`);
+    let data = await res.json();
+    let container = document.getElementById("ayahContainer");
+    container.innerHTML = "";
+    data.data.ayahs.forEach(a=>{
+        let p = document.createElement("p");
+        p.className = "ayah";
+        p.textContent = a.text;
+        container.appendChild(p);
+    });
+}
+
+loadSurahList();
+</script>
+
+</body>
+</html>
